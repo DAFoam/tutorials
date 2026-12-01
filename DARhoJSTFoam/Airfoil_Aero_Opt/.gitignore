@@ -1,0 +1,16 @@
+# Mesh, decomposition and flow fields generated for this case.
+/0/
+/0.[0-9]*/
+/[1-9]*/
+/constant/polyMesh/
+/system/decomposeParDict
+/processor[0-9]*/
+/surfaceMesh.xyz
+/volumeMesh.xyz
+
+# Optimizer history, solver logs and OpenMDAO reports.
+/OptView.hst
+/opt_Uno.txt
+/log*.txt
+/mphys.html
+/runScript_out/
