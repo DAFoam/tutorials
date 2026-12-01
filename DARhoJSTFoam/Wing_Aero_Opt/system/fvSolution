@@ -1,0 +1,40 @@
+/*--------------------------------*- C++ -*---------------------------------*\ 
+| ========                 |                                                 | 
+| \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           | 
+|  \    /   O peration     | Version:  v1812                                 | 
+|   \  /    A nd           | Web:      www.OpenFOAM.com                      | 
+|    \/     M anipulation  |                                                 | 
+\*--------------------------------------------------------------------------*/ 
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// DARhoJSTFoam reads its ANK and NK options from runScript.py.
+
+// Turbulence decoupled ANK (ANK.turbDecoupledIters > 0): the turbulence variables are updated by the
+// turbulence model's own implicit solve with the flow frozen, using this linear solver
+solvers
+{
+    "(nuTilda|k|omega)"
+    {
+        solver                         smoothSolver;
+        smoother                       GaussSeidel;
+        relTol                         0.1;
+        tolerance                      0;
+        nSweeps                        1;
+    }
+}
+
+relaxationFactors
+{
+    equations
+    {
+        "(nuTilda|k|omega)"            0.7;
+    }
+}
