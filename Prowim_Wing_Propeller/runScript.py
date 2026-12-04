@@ -32,9 +32,11 @@ aoa0 = 3.0
 A0 = 0.1536
 rho0 = p0 / T0 / 287.0
 
+# snappyHexMesh creates a separate patch for each wing surface.
+wingPatches = ["wing_lower", "wing_upper", "wing_tip", "wing_te"]
 
 daOptions = {
-    "designSurfaces": ["wing"],
+    "designSurfaces": wingPatches,
     "solverName": "DARhoSimpleFoam",
     "primalMinResTol": 1.0e-8,
     "primalBC": {
@@ -48,7 +50,7 @@ daOptions = {
         "CD": {
             "type": "force",
             "source": "patchToFace",
-            "patches": ["wing"],
+            "patches": wingPatches,
             "directionMode": "parallelToFlow",
             "patchVelocityInputName": "patchV",
             "scale": 1.0 / (0.5 * U0 * U0 * A0 * rho0),
@@ -56,7 +58,7 @@ daOptions = {
         "CL": {
             "type": "force",
             "source": "patchToFace",
-            "patches": ["wing"],
+            "patches": wingPatches,
             "directionMode": "normalToFlow",
             "patchVelocityInputName": "patchV",
             "scale": 1.0 / (0.5 * U0 * U0 * A0 * rho0),
