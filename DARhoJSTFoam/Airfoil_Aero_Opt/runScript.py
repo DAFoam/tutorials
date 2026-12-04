@@ -28,7 +28,7 @@ args = parser.parse_args()
 # Input Parameters
 # =============================================================================
 # Freestream Mach number. Enable low-Mach JST scaling below 0.3.
-mach = 0.1
+mach = 0.7
 p0 = 101325.0
 T0 = 300.0
 # Use the same freestream Mach for the boundary velocity and JST scaling.
