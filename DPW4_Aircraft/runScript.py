@@ -273,7 +273,7 @@ elif args.optimizer == "Uno":
         "preset": "filtersqp",
         "globalization_mechanism": "LS",
         "LS_backtracking_ratio": 0.5,
-        "globalization_strategy": "merit_function",
+        "globalization_strategy": "fletcher_filter_method",
         "hessian_model": "LBFGS",
         "max_iterations": 100,
         "primal_tolerance": 1e-4,
