@@ -10,11 +10,10 @@ echo "Running API tests"
 # Make the primal run fast only in the main Python driver, leaving preprocessing solvers unchanged.
 find . -type f -name 'runScript.py' -exec sed -i '/"primalMinResTol":/c\    "primalMinResTol": 0.9,' {} \;
 
-# DARhoJSTFoam stops on its rhoJST ANK/NK settings, not on primalMinResTol: add a loose primalMinResTol where
-# missing, cap ANK/NK at a few iterations, and turn NK off so the primal runs are short.
+# With NK disabled, DARhoJSTFoam uses ANK relTol for its final residual check.
 for f in DARhoJSTFoam/*/runScript.py; do
-  grep -q '"primalMinResTol":' "$f" || sed -i '/"solverName": "DARhoJSTFoam",/a\    "primalMinResTol": 0.9,' "$f"
   sed -i \
+    -e '/"ANK": {/,/}/s/"relTol": [^,]*,/"relTol": 0.9,/' \
     -e 's/"maxIters": [0-9]*,/"maxIters": 5,/' \
     -e 's/"turbDecoupledIters": [0-9]*,/"turbDecoupledIters": 2,/' \
     -e '/"NK": {/,/}/s/"active": True/"active": False/' \
