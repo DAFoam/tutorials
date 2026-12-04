@@ -4,7 +4,7 @@ Data assimilation for the 2D cylinder (D = 1 m, Mach 0.2, Re = 1e5, SA) with DAR
 The steady flow solves for the time-averaged URANS flow (DARhoJSTFoam unsteady, see runUnsteady.sh):
 a cellwise momentum source fvSource (x and y components) is optimized so that the steady U and p
 fields and CD match the time-averaged UData, pData and the mean CD (refData.json).
-Run: preProcessing.sh, runUnsteady.sh, then mpirun -np 8 python runScript.py [-maxIter 100]
+Run: ./preProcessing.sh, then mpirun -np 8 python runScript.py [-maxIter 100]
 Tasks: run_driver (default, optimization), run_model (primal with fvSource = 0), compute_totals,
 check_totals (adjoint vs. central finite differences of the objective for the 20 fvSource design variables
 of checkDVs.json, written by selectCheckDVs.py, at fvSource = 0)

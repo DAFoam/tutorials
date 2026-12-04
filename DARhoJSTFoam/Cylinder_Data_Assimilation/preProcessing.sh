@@ -3,9 +3,11 @@
 # copies the mesh and 0.orig): 0.5 m background cells, refined to 0.125 m in the near wake and 0.031 m near the
 # cylinder (wall layers on the cylinder), then extruded to one 0.1 m cell in z
 
+set -e
+
 if [ -z "$WM_PROJECT" ]; then
   echo "OpenFOAM environment not found, forgot to source the OpenFOAM bashrc?"
-  exit
+  exit 1
 fi
 
 # mesh
@@ -22,3 +24,6 @@ echo "Generating mesh.. Done!"
 # steady case: initial and boundary conditions
 rm -rf 0
 cp -r 0.orig 0
+
+# Generate the mean U, p and CD targets required by runScript.py.
+./runUnsteady.sh

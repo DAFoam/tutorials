@@ -57,7 +57,8 @@ for case_dir in "${case_dirs[@]}"; do
     cd "$case_dir" || exit 1
 
     echo "Running preProcessing.sh in ${case_dir#./}"
-    ./preProcessing.sh || exit 1
+    # Let the cylinder reference run use its short time window during API tests.
+    DAFOAM_API_TEST=1 ./preProcessing.sh || exit 1
 
     # Run every discovered Python driver after preprocessing completes.
     for run_script in "${run_scripts[@]}"; do

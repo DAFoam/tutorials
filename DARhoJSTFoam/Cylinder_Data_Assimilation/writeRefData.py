@@ -8,6 +8,7 @@ averaged over the developed shedding t > tStart (after the restart):
 Usage: python writeRefData.py
 """
 
+import argparse
 import gzip
 import json
 import os
@@ -15,8 +16,9 @@ import re
 import numpy as np
 
 case = "unsteadyJSTRef/average"
-# start of the averaging window (s after the restart, i.e., 0.9 s after the start of the shedding run)
-tStart = 0.5
+parser = argparse.ArgumentParser()
+parser.add_argument("--start-time", type=float, default=0.5, help="Average samples strictly after this restart time (s)")
+tStart = parser.parse_args().start_time
 
 
 def readText(path):

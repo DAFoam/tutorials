@@ -6,29 +6,44 @@
 #            writeRefData.py averages the second half (developed shedding)
 # Run: ./runUnsteady.sh (in the OpenFOAM/DAFoam environment)
 
+set -e
+
 if [ -z "$WM_PROJECT" ]; then
   echo "OpenFOAM environment not found, forgot to source the OpenFOAM bashrc?"
-  exit
+  exit 1
 fi
 
 NP=${NP:-8}
+developEnd=0.4
+developInterval=800
+averageEnd=1.0
+averageInterval=10
+averageStart=0.5
+if [[ ${DAFOAM_API_TEST:-0} == 1 ]]; then
+  # At dt=0.0005, take two steps per stage and average both post-restart samples.
+  developEnd=0.001
+  developInterval=2
+  averageEnd=0.001
+  averageInterval=1
+  averageStart=0
+fi
 
-# develop: uniform flow (0.orig without the reference data) -> 0.4 s
+# Develop the flow and reconstruct the final time for the restart.
 d=unsteadyJSTRef/develop
 rm -rf $d && mkdir -p $d
 cp -r 0.orig $d/0
 rm -f $d/0/*Data
 cp -r constant system unsteadyRef.py $d/
-(cd $d && mpirun -np $NP python unsteadyRef.py -endTime 0.4 -writeInterval 800 > log_runUnsteady.txt 2>&1 \
+(cd $d && mpirun -np $NP python unsteadyRef.py -endTime "$developEnd" -writeInterval "$developInterval" > log_runUnsteady.txt 2>&1 \
   && reconstructPar -latestTime > log_reconstructPar.txt 2>&1)
 
-# average: restart from the 0.4 s fields, write the fields every 10 steps
+# Restart from the developed fields and write snapshots for averaging.
 d=unsteadyJSTRef/average
 rm -rf $d && mkdir -p $d
-cp -r unsteadyJSTRef/develop/0.4 $d/0
+cp -r "unsteadyJSTRef/develop/$developEnd" $d/0
 rm -rf $d/0/uniform
 cp -r constant system unsteadyRef.py $d/
-(cd $d && mpirun -np $NP python unsteadyRef.py -restart -endTime 1.0 -writeInterval 10 > log_runUnsteady.txt 2>&1 \
+(cd $d && mpirun -np $NP python unsteadyRef.py -restart -endTime "$averageEnd" -writeInterval "$averageInterval" > log_runUnsteady.txt 2>&1 \
   && reconstructPar -fields '(U p)' > log_reconstructPar.txt 2>&1)
 
-python writeRefData.py
+python writeRefData.py --start-time "$averageStart"
