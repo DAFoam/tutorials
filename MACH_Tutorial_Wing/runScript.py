@@ -131,7 +131,7 @@ class Top(Multipoint):
         self.add_subsystem("mesh_aero", aero_builder.get_mesh_coordinate_subsystem())
 
         # create the builder to initialize TACS
-        struct_builder = TacsBuilder(tacsOptions)
+        struct_builder = TacsBuilder(**tacsOptions)
         struct_builder.initialize(self.comm)
 
         # add the structure mesh component
