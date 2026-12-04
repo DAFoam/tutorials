@@ -42,7 +42,7 @@ daOptions = {
     "solverName": "DARhoJSTFoam",
     "rhoJST": {
         "shockSensor": "entropy",
-        "jst_coeffs": {"jst_k2": 0.25, "jst_k4": 0.0156},
+        "jst_coeffs": {"jst_k2": 0.25, "jst_k4": 0.04},
         "ANK": {
             "maxIters": 500,
             "relTol": 1e-5,

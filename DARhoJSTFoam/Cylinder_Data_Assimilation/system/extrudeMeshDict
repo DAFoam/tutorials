@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      extrudeMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// 2D mesh: extrude the z = 0 face of the snappyHexMesh mesh (symmetry1) by one 0.1 m cell. The extruded face
+// replaces symmetry2.
+constructFrom    patch;
+sourceCase       ".";
+sourcePatches    (symmetry1);
+exposedPatchName symmetry2;
+flipNormals      true;
+extrudeModel     linearNormal;
+nLayers          1;
+expansionRatio   1.0;
+linearNormalCoeffs
+{
+    thickness 0.1;
+}
+mergeFaces       false;
+mergeTol         0;
+
+// ************************************************************************* //

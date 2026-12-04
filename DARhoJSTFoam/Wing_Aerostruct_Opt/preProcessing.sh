@@ -19,10 +19,8 @@ tar -xvf mdolab_wing_surface_mesh.cgns.tar.gz
 # generate mesh
 echo "Generating mesh.."
 
-# coarsen the surface mesh three times
-mv mdolab_wing_surface_mesh.cgns surfaceMesh.cgns
-#cgns_utils coarsen mdolab_wing_surface_mesh.cgns surfaceMesh.cgns
-#cgns_utils coarsen surfaceMesh.cgns
+# coarsen the surface mesh once (~38k cells, same as the MACH_Tutorial_Wing tutorial)
+cgns_utils coarsen mdolab_wing_surface_mesh.cgns surfaceMesh.cgns
 python genMesh.py &> logMeshGeneration.txt
 plot3dToFoam -noBlank volumeMesh.xyz >> logMeshGeneration.txt
 autoPatch 60 -overwrite >> logMeshGeneration.txt

@@ -1,0 +1,51 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Background mesh of snappyHexMesh: x in [-6, 30] D, y in [-6, 6] D, 0.5 m cubes (one cell in z).
+// The cylinder (D = 1 m) is at the origin. symmetry1 (z = 0) is extruded to the 2D mesh by extrudeMesh.
+convertToMeters 1;
+
+vertices
+(
+    (-6 -6 0) (30 -6 0) (30 6 0) (-6 6 0)
+    (-6 -6 0.5) (30 -6 0.5) (30 6 0.5) (-6 6 0.5)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (72 24 1) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    inout
+    {
+        type patch;
+        faces ((0 4 7 3) (1 2 6 5) (0 1 5 4) (3 7 6 2));
+    }
+    symmetry1
+    {
+        type symmetry;
+        faces ((0 3 2 1));
+    }
+    symmetry2
+    {
+        type symmetry;
+        faces ((4 5 6 7));
+    }
+);
+
+// ************************************************************************* //
