@@ -7,7 +7,7 @@ Run by runUnsteady.sh in two stages:
            at Re = 1e6 and 1e7 the shedding of this setup is weak or dies out, Re = 1e5 sheds strongly)
   average: restart from the developed fields (with the old time level, BDF2 from the first step) and write the
            fields every writeInterval steps for the time averages (writeRefData.py)
-Run: mpirun -np 8 python runUnsteady.py [-endTime 0.4] [-writeInterval 800] [-restart] [-Re 1e5] [-crossFlow 0.2] > log_runUnsteady.txt
+Run: mpirun -np 8 python unsteadyRef.py [-endTime 0.4] [-writeInterval 800] [-restart] [-Re 1e5] [-crossFlow 0.2] > log_runUnsteady.txt
 """
 
 import argparse

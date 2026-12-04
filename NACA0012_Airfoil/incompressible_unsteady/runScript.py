@@ -207,7 +207,7 @@ class Top(Multipoint):
         # no need to set the cruise constraint because the max_lift and cruise have the same airfoil geo
 
         # use the shape function to define shape variables for 2D airfoil
-        pts = self.geometry_max_lift.DVGeo.getLocalIndex(0)
+        pts = self.geometry_max_lift.nom_getDVGeo().getLocalIndex(0)
         dir_y = np.array([0.0, 1.0, 0.0])
         shapes = []
         for i in range(1, pts.shape[0] - 1):

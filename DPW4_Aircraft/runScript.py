@@ -146,7 +146,7 @@ class Top(Multipoint):
         self.geometry.nom_setConstraintSurface(tri_points)
 
         # Create reference axis for the twist variable
-        coef = self.geometry.DVGeo.FFD.vols[0].coef.copy()
+        coef = self.geometry.nom_getDVGeo().FFD.vols[0].coef.copy()
         # First determine the reference chord lengths:
         nTwist = coef.shape[1]
         sweep_ref = np.zeros((nTwist + 1, 3))

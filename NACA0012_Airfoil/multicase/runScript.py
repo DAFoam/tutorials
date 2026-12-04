@@ -202,7 +202,7 @@ class Top(Multipoint):
         self.geometry_sst.nom_setConstraintSurface(tri_points_sst)
 
         # use the shape function to define shape variables for 2D airfoil
-        pts = self.geometry_sa.DVGeo.getLocalIndex(0)
+        pts = self.geometry_sa.nom_getDVGeo().getLocalIndex(0)
         dir_y = np.array([0.0, 1.0, 0.0])
         shapes = []
         for i in range(1, pts.shape[0] - 1):

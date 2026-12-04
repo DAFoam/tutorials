@@ -274,7 +274,7 @@ class Top(Multipoint):
         self.geometry.nom_setConstraintSurface(tri_points)
 
         # add the dv_geo object to the builder solver. This will be used to write deformed FFDs
-        self.hover.coupling.aero.solver.add_dvgeo(self.geometry.DVGeo)
+        self.hover.coupling.aero.solver.add_dvgeo(self.geometry.nom_getDVGeo())
 
         # add the dv_con object to the builder solver. This will be used to write deformed constraints
         self.hover.coupling.aero.solver.add_dvcon(self.geometry.DVCon)
