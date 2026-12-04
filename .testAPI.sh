@@ -7,19 +7,6 @@ fi
 
 echo "Running API tests"
 
-# Make the primal run fast only in the main Python driver, leaving preprocessing solvers unchanged.
-find . -type f -name 'runScript.py' -exec sed -i '/"primalMinResTol":/c\    "primalMinResTol": 0.9,' {} \;
-
-# With NK disabled, DARhoJSTFoam uses ANK relTol for its final residual check.
-for f in DARhoJSTFoam/*/runScript.py; do
-  sed -i \
-    -e '/"ANK": {/,/}/s/"relTol": [^,]*,/"relTol": 0.9,/' \
-    -e 's/"maxIters": [0-9]*,/"maxIters": 5,/' \
-    -e 's/"turbDecoupledIters": [0-9]*,/"turbDecoupledIters": 2,/' \
-    -e '/"NK": {/,/}/s/"active": True/"active": False/' \
-    "$f"
-done
-
 # Discover case directories that contain both the exact preprocessing script
 # and at least one main run script (runScript*.py) in the same folder.
 mapfile -d '' case_dirs < <(
@@ -36,6 +23,7 @@ if [ ${#case_dirs[@]} -eq 0 ]; then
   exit 0
 fi
 
+test_config="$PWD/.github/scripts/configure_api_case.py"
 for case_dir in "${case_dirs[@]}"; do
   echo "Discovered case: ${case_dir#./}"
 
@@ -53,18 +41,35 @@ for case_dir in "${case_dirs[@]}"; do
     continue
   fi
 
+  # Use disposable inputs so the short solver settings never reach a normal tutorial run.
+  scratch=$(mktemp -d) || exit 1
   (
-    cd "$case_dir" || exit 1
+    set -e
+    cp -a "$case_dir/." "$scratch/"
+    cd "$scratch"
+    driver_names=("${run_scripts[@]##*/}")
+    python "$test_config" "${driver_names[@]}"
 
+    SECONDS=0
     echo "Running preProcessing.sh in ${case_dir#./}"
-    # Let the cylinder reference run use its short time window during API tests.
-    DAFOAM_API_TEST=1 ./preProcessing.sh || exit 1
+    DAFOAM_API_TEST=1 bash -e -o pipefail ./preProcessing.sh
+    echo "Preprocessing ${case_dir#./} took ${SECONDS}s"
 
-    # Run every discovered Python driver after preprocessing completes.
-    for run_script in "${run_scripts[@]}"; do
-      script_name=$(basename "$run_script")
+    task=run_model
+    if [[ $case_dir == ./UAV_Propeller ]]; then
+      task=runPrimal
+    fi
+    for script_name in "${driver_names[@]}"; do
+      SECONDS=0
       echo "Running ${case_dir#./}/${script_name}"
-      python "$script_name" -task=run_model || exit 1
+      python "$script_name" -task="$task"
+      echo "${case_dir#./}/${script_name} took ${SECONDS}s"
     done
-  ) || exit 1
+  )
+  status=$?
+  if ((status != 0)); then
+    echo "Failed in ${case_dir#./}. Case files and logs: $scratch" >&2
+    exit "$status"
+  fi
+  rm -rf -- "$scratch"
 done

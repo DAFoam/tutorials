@@ -5,7 +5,8 @@ if [ -z "$WM_PROJECT" ]; then
   exit 1
 fi
 
-# spin up the flow for 0.1 s
+# Use the configured spin-up end time for both turbulence-model restarts.
+spinupEnd=$(foamDictionary system/controlDict_spinup -entry endTime -value) || exit 1
 # spin up SST
 cp constant/turbulenceProperties_SST constant/turbulenceProperties
 cp system/controlDict_spinup system/controlDict
@@ -13,9 +14,9 @@ rm -rf 0
 cp -rf 0_orig 0
 mpirun -np 2 python runPrimal.py
 reconstructPar 
-rm -rf 0.1/polyMesh 0.1/uniform
-cp 0_orig/betaFINuTildaData 0.1/
-mv 0.1 0_SST
+rm -rf "$spinupEnd/polyMesh" "$spinupEnd/uniform"
+cp 0_orig/betaFINuTildaData "$spinupEnd/"
+mv "$spinupEnd" 0_SST
 rm -rf processor*
 # spin up SA
 cp constant/turbulenceProperties_SA constant/turbulenceProperties
@@ -24,9 +25,9 @@ rm -rf 0
 cp -rf 0_orig 0
 mpirun -np 2 python runPrimal.py
 reconstructPar 
-rm -rf 0.1/polyMesh 0.1/uniform
-cp 0_orig/betaFINuTildaData 0.1/
-mv 0.1 0_SA
+rm -rf "$spinupEnd/polyMesh" "$spinupEnd/uniform"
+cp 0_orig/betaFINuTildaData "$spinupEnd/"
+mv "$spinupEnd" 0_SA
 rm -rf processor*
 
 # run full primal using SST as reference data

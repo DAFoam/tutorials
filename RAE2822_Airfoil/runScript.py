@@ -51,9 +51,7 @@ daOptions = {
         "useWallFunction": False,
     },
     "primalFuncStdTol": {
-        "tol": 1e-5,
-        "funcName": "CD",
-        "nStepsFrac": 0.2,
+        "CD": {"stdTol": 1e-5, "nStepsFrac": 0.2},
     },
     "function": {
         "CD": {

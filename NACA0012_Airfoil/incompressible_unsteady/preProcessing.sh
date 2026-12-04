@@ -45,7 +45,7 @@ mpirun -np 4 python runPrimalSimple.py
 reconstructPar
 rm -rf processor*
 rm -rf 0
-mv 500 0
+mv "$(foamDictionary system/controlDict -entry endTime -value)" 0
 rm -rf 0/uniform 0/polyMesh
 
 # run the pimpleFoam primal to get equilibrium initial fields
@@ -57,7 +57,7 @@ mpirun -np 4 pimpleFoam -parallel
 reconstructPar -latestTime
 rm -rf processor*
 rm -rf 0
-mv 1 0
+mv "$(foamDictionary system/controlDict -entry endTime -value)" 0
 rm -rf 0/uniform 0/polyMesh
 cp -r system/controlDict_pimple system/controlDict
 

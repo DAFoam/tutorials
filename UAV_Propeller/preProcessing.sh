@@ -6,20 +6,15 @@ if [ -z "$WM_PROJECT" ]; then
   exit
 fi
 
-if [ -f "constant/polyMesh" ]; then
-  echo "Mesh already exists."
-else
-  echo "Downloading mesh polyMesh_UAV_Propeller.tar"
-  wget https://github.com/dafoam/files/releases/download/v1.0.0/polyMesh_UAV_Propeller.tar
+if [ ! -d constant/polyMesh ]; then
+  wget -nc https://github.com/dafoam/files/releases/download/v1.0.0/polyMesh_UAV_Propeller.tar || exit 1
+  tar -xf polyMesh_UAV_Propeller.tar -C constant || exit 1
 fi
-tar -xvf polyMesh_UAV_Propeller.tar
-mv polyMesh constant/
 
-if [ -f "Structure.bdf" ]; then
-  echo "Mesh already exists."
-else
-  echo "Downloading mesh StructMesh.bdf.tar.gz"
-  wget https://github.com/dafoam/files/releases/download/v1.0.0/StructMesh.bdf.tar.gz
+# The coupled drivers read the extracted structural mesh during setup.
+if [ ! -f StructMesh.bdf ]; then
+  wget -nc https://github.com/dafoam/files/releases/download/v1.0.0/StructMesh.bdf.tar.gz || exit 1
+  tar -xf StructMesh.bdf.tar.gz || exit 1
 fi
 
 
